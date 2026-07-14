@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grade Booster Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1E1D22;
+    --navy-soft:#3D3B42;
+    --paper:#F5F5F7;
+    --card:#FFFFFF;
+    --line:#E1E0E4;
+    --line-soft:#EDEDF0;
+    --teal:#7A1F31;
+    --teal-dark:#4E1420;
+    --teal-pale:#F1E3E7;
+    --gold:#A9862F;
+    --gold-dark:#8A6D25;
+    --gold-pale:#F3EEDD;
+    --grey:#6B7280;
+    --grey-light:#9CA3AF;
+    --red:#B14A38;
+    --red-pale:#FBEEEC;
+    --shadow-sm: 0 1px 2px rgba(17,28,56,0.05), 0 4px 14px rgba(17,28,56,0.05);
+    --shadow-md: 0 2px 6px rgba(17,28,56,0.06), 0 14px 32px rgba(17,28,56,0.08);
+    --shadow-lg: 0 24px 60px rgba(17,28,56,0.22);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--navy);
+    font-family:'Inter', sans-serif;
+    padding:0 0 90px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num{font-family:'IBM Plex Mono', monospace;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:linear-gradient(155deg, var(--teal-dark) 0%, var(--teal) 100%);
+    color:#fff;
+    padding:50px 32px 62px;
+    position:relative;
+    overflow:hidden;
+    text-align:center;
+  }
+  .hero:before{ content:''; position:absolute; right:-90px; top:-130px; width:340px; height:340px; border-radius:50%; border:1px solid rgba(255,255,255,0.08); }
+  .hero:after{ content:''; position:absolute; right:30px; top:-40px; width:220px; height:220px; border-radius:50%; border:1px solid rgba(255,255,255,0.06); }
+  .hero-inner{
+    max-width:800px;
+    margin:0 auto;
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .eyebrow{
+    font-size:11.5px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:#C9D3E5;
+    font-weight:600;
+    margin-bottom:14px;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow:before{ content:''; width:26px; height:1px; background:var(--gold); display:inline-block; }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:40px;
+    line-height:1.08;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+    max-width:700px;
+  }
+  .hero p{
+    margin:0 auto 18px;
+    max-width:560px;
+    color:#B9C2D6;
+    font-size:14.5px;
+    line-height:1.7;
+  }
+  .hero-badge{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:#DCE3F2;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.16);
+    padding:9px 16px;
+    border-radius:100px;
+    white-space:nowrap;
+    display:inline-block;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:1140px; margin:-32px auto 0; padding:0 32px; position:relative; z-index:2;}
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-md);
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:18px 24px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .panel-head h2{ font-family:'Fraunces', serif; font-weight:600; font-size:17px; color:var(--navy); margin:0; }
+  .panel-head .sub{ font-size:12.5px; color:var(--grey-light); margin-left:auto; }
+  .panel-body{padding:22px 24px;}
+
+  /* ---------- Settings ---------- */
+  .settings-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .settings-row label{ font-size:13.5px; font-weight:600; color:var(--navy-soft); }
+  .settings-row .hint-inline{ font-size:12.5px; color:var(--grey-light); }
+
+  input[type=text], input[type=number]{
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 12px;
+    background:#FFFEFC;
+    color:var(--navy);
+  }
+  input[type=number]{font-family:'IBM Plex Mono', monospace; width:90px;}
+  input:focus{ outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(122,31,49,0.14); }
+
+  /* ---------- Buttons ---------- */
+  button{
+    font-family:'Inter', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--navy-soft);
+    padding:10px 16px;
+    transition:transform .08s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  button:hover{ border-color:var(--teal); color:var(--teal-dark); box-shadow:var(--shadow-sm); }
+  button:active{ transform:translateY(1px); }
+  button.primary{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  button.primary:hover{ background:var(--teal-dark); border-color:var(--teal-dark); color:#fff; }
+  button.subtle{ background:transparent; border-color:var(--line); color:var(--grey); font-weight:500; }
+  button.subtle:hover{ color:var(--navy); border-color:var(--navy-soft); box-shadow:none; }
+  button.danger{ background:transparent; border-color:var(--line); color:var(--red); font-weight:500; }
+  button.danger:hover{ background:var(--red-pale); border-color:var(--red); box-shadow:none; }
+  button.sm{ padding:7px 12px; font-size:12.5px; border-radius:7px; }
+  button:disabled{ opacity:.35; cursor:not-allowed; }
+  button:disabled:hover{ border-color:var(--line); color:var(--navy-soft); box-shadow:none; }
+
+  /* ---------- Add students (two-column paste) ---------- */
+  .add-cols{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .add-cols label{
+    display:block;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    font-weight:600;
+    color:var(--grey);
+    margin-bottom:7px;
+  }
+  textarea{
+    width:100%;
+    min-height:120px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:12px 14px;
+    resize:vertical;
+    background:#FFFEFC;
+    color:var(--navy);
+  }
+  textarea:focus{ outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(122,31,49,0.14); }
+  .add-actions{ display:flex; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .add-hint{ font-size:12.5px; color:var(--grey-light); margin-top:12px; line-height:1.6; }
+
+  /* ---------- Stat cards ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(5, 1fr); gap:14px; margin-bottom:22px; }
+  .stat{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-md); padding:18px; }
+  .stat .label{ font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--grey); font-weight:600; margin-bottom:6px; }
+  .stat .value{ font-family:'Fraunces', serif; font-weight:600; font-size:22px; color:var(--navy); display:flex; align-items:baseline; gap:5px; white-space:nowrap; }
+  .stat .value .unit{ font-family:'Inter',sans-serif; font-size:11.5px; font-weight:500; color:var(--grey-light); }
+  .stat .sub{ font-size:11px; color:var(--grey-light); margin-top:4px; line-height:1.4; }
+  .stat.accent .value{ color:var(--teal-dark); }
+  .stat.gold .value{ color:var(--gold-dark); }
+
+  /* ---------- Table ---------- */
+  table{width:100%; border-collapse:collapse;}
+  thead th{
+    text-align:left; font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--grey); font-weight:600; padding:13px 22px; border-bottom:1px solid var(--line); background:#FAF8F3;
+  }
+  tbody td{ padding:12px 22px; border-bottom:1px solid var(--line-soft); font-size:14px; vertical-align:middle; }
+  tbody tr{ transition:background .12s ease; }
+  tbody tr:hover{ background:#FAF8F3; }
+  td.idx{ width:34px; color:var(--grey-light); font-size:12px; }
+  td.actions{ width:150px; white-space:nowrap; text-align:right; }
+  .name-cell{ font-weight:600; color:var(--navy); }
+
+  .band-tag{
+    display:inline-block; font-size:10.5px; font-weight:600; color:var(--teal-dark);
+    background:var(--teal-pale); border-radius:5px; padding:2px 7px;
+  }
+  .score-badge{ font-family:'Fraunces', serif; font-weight:600; font-size:17px; color:var(--navy); }
+  .score-badge .of{ font-size:11px; color:var(--grey-light); font-weight:400; font-family:'Inter',sans-serif; }
+  .stamp{
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:11px;
+    color:var(--gold-dark); background:var(--gold-pale); border:1px solid #E7D3B0; border-radius:5px;
+    padding:2px 8px; letter-spacing:.01em; white-space:nowrap;
+  }
+  .stamp.negative{ color:var(--red); background:var(--red-pale); border-color:#EFC9C2; }
+  .warn-cell{ color:var(--red); font-size:13px; }
+
+  /* ---------- Low score warnings ---------- */
+  .score-low-original {
+    background-color: #FEE2E2; /* light red */
+    color: #991B1B;
+    font-weight: 600;
+  }
+  .score-low-boosted {
+    background-color: #FEF3C7; /* light amber */
+    color: #92400E;
+    font-weight: 600;
+  }
+
+  .empty-state{ padding:44px 20px; text-align:center; color:var(--grey-light); font-size:13.5px; }
+
+  tr.total-row td{ padding:14px 22px; background:#FAF8F3; border-top:2px solid var(--navy); border-bottom:none; font-weight:600; }
+  tr.total-row .total-label{ font-family:'Fraunces', serif; font-size:14px; color:var(--navy); }
+
+  /* ---------- Notes grid ---------- */
+  .notes-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(270px,1fr)); gap:14px; }
+  .note-card{
+    background:#FAF8F3; border:1px solid var(--line-soft); border-left:3px solid var(--teal);
+    border-radius:0 10px 10px 0; padding:16px 18px;
+  }
+  .note-card .note-name{ font-family:'Fraunces', serif; font-weight:600; font-size:15px; color:var(--navy); margin-bottom:8px; }
+  .note-card .note-row{ display:flex; justify-content:space-between; padding:4px 0; font-size:12.5px; border-bottom:1px dashed var(--line); }
+  .note-card .note-row:last-of-type{ border-bottom:none; }
+  .note-card .note-row .lbl{ color:var(--grey); }
+  .note-card .note-row b{ font-family:'IBM Plex Mono', monospace; color:var(--navy); }
+  .note-boost-line{ margin-top:10px; text-align:center; font-size:12.5px; font-weight:600; color:var(--teal-dark); }
+  .note-boost-line.negative{ color:var(--red); }
+
+  /* ---------- Distribution ---------- */
+  .dist-row{ display:grid; grid-template-columns:110px 1fr 40px; align-items:center; gap:12px; padding:6px 0; }
+  .dist-row .band-lbl{ font-size:12px; color:var(--grey); font-family:'IBM Plex Mono', monospace; }
+  .dist-track{ background:var(--line-soft); border-radius:5px; height:13px; overflow:hidden; }
+  .dist-fill{ background:linear-gradient(90deg, var(--teal), var(--teal-dark)); height:100%; border-radius:5px; transition:width .3s ease; min-width:2px; }
+  .dist-count{ font-size:12px; color:var(--navy); font-weight:600; text-align:right; font-family:'IBM Plex Mono', monospace; }
+
+  /* ---------- Reference table ---------- */
+  details.ref{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-md); overflow:hidden; }
+  details.ref summary{
+    cursor:pointer; list-style:none; padding:18px 24px; font-family:'Fraunces', serif; font-weight:600;
+    font-size:15px; color:var(--navy); display:flex; align-items:center; justify-content:space-between;
+  }
+  details.ref summary::-webkit-details-marker{display:none;}
+  details.ref summary:after{ content:'▾'; color:var(--grey-light); transition:transform .2s ease; font-family:'Inter',sans-serif; }
+  details.ref[open] summary:after{ transform:rotate(180deg); }
+  .ref-body{ padding:2px 24px 22px; }
+  .ref-body th, .ref-body td{ padding:9px 16px; font-size:13px; }
+  .ref-body td.hl{ color:var(--teal-dark); font-weight:600; font-family:'IBM Plex Mono', monospace; }
+
+  footer{ margin-top:26px; color:var(--grey-light); font-size:12px; text-align:center; line-height:1.7; }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(17,28,56,0.45); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; z-index:1000; padding:20px;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:var(--card); border-radius:16px; max-width:480px; width:100%; padding:28px 30px;
+    box-shadow:var(--shadow-lg); max-height:90vh; overflow-y:auto;
+  }
+  .modal-head{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+  .modal-head .modal-name{ font-family:'Fraunces', serif; font-weight:600; font-size:19px; color:var(--navy); }
+  .modal-head .modal-close{ background:none; border:none; font-size:22px; color:var(--grey-light); padding:0 2px; line-height:1; }
+  .modal-head .modal-close:hover{ color:var(--navy); box-shadow:none; border:none; }
+  .modal-sub{ font-size:12px; color:var(--grey-light); font-family:'IBM Plex Mono', monospace; margin-bottom:16px; }
+  .modal-row{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line-soft); font-size:14px; }
+  .modal-row:last-of-type{ border-bottom:none; }
+  .modal-row .lbl{ color:var(--grey); }
+  .modal-row b{ font-family:'IBM Plex Mono', monospace; color:var(--navy); }
+  .modal-highlight{
+    margin-top:14px; padding:13px 16px; border-radius:10px; text-align:center; font-size:14px;
+    font-weight:600; color:var(--teal-dark); background:var(--teal-pale); border:1px solid #CFE3DA;
+  }
+  .modal-highlight.negative{ color:var(--red); background:var(--red-pale); border-color:#EFC9C2; }
+  .modal-range{ margin-top:12px; font-size:12px; color:var(--grey-light); text-align:center; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(70px);
+    background:var(--navy); color:#fff; padding:11px 22px; border-radius:10px; font-size:13.5px; font-weight:500;
+    box-shadow:var(--shadow-lg); opacity:0; transition:opacity .25s ease, transform .25s ease; z-index:2000; pointer-events:none;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- Centered copy button ---------- */
+  .action-bar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    padding:16px 24px;
+    border-top:1px solid var(--line-soft);
+  }
+  .action-bar .btn-copy{
+    font-size:15px;
+    padding:12px 28px;
+    border-radius:10px;
+  }
+
+  @media (max-width: 980px){ .stats{grid-template-columns:repeat(3,1fr);} }
+  @media (max-width: 720px){
+    .add-cols{grid-template-columns:1fr;}
+  }
+  @media (max-width: 640px){
+    .hero{padding:38px 20px 52px;}
+    .wrap{padding:0 16px;}
+    h1{font-size:28px;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    td.actions button span.label{display:none;}
+    .dist-row{grid-template-columns:88px 1fr 34px;}
+    .action-bar{flex-direction:column; align-items:stretch;}
+  }
+  @media print{
+    .hero{background:var(--teal-dark) !important; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    .panel-head button, td.actions, footer, details.ref, .add-cols, .add-actions{display:none !important;}
+    .panel, .stat{box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Midterm → Band Score</div>
+      <h1>Grade Booster Calculator</h1>
+      <p>Paste your names and scores straight from the spreadsheet, and every student is placed into their band automatically — with a note showing exactly how each score was calculated.</p>
+      <div class="hero-badge" id="scaleBadge">Scored out of 20</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- SETTINGS -->
+    <div class="panel">
+      <div class="panel-head"><h2>Settings</h2></div>
+      <div class="panel-body">
+        <div class="settings-row">
+          <label for="totalPointsInput">Total possible points for the midterm</label>
+          <input type="number" id="totalPointsInput" value="20" min="1" step="1" />
+          <button class="sm" id="updateTotalBtn">Update</button>
+          <span class="hint-inline">Bands scale automatically — e.g. 30 points shifts every cutoff and converted score to match.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD STUDENTS -->
+    <div class="panel">
+      <div class="panel-head"><h2>Add students</h2></div>
+      <div class="panel-body">
+        <div class="add-cols">
+          <div>
+            <label for="namesInput">Names <span style="text-transform:none; font-weight:400; color:var(--grey-light);">(optional, one per line)</span></label>
+            <textarea id="namesInput" placeholder="Arslan &#10;&#10;"></textarea>
+          </div>
+          <div>
+            <label for="scoresInput">Scores <span style="text-transform:none; font-weight:400; color:var(--grey-light);">(one per line)</span></label>
+            <textarea id="scoresInput" placeholder="&#10;&#10;"></textarea>
+          </div>
+        </div>
+        <div class="add-actions">
+          <button class="primary" id="addSeparateBtn">Add all students</button>
+          <button class="subtle" id="clearSeparateBtn">Clear fields</button>
+        </div>
+        <p class="add-hint">Copy each spreadsheet column into its own box — no need to combine them. Rows are matched by position, so row 3 in Names pairs with row 3 in Scores. If a score has no matching name, it's still added as "Student N".</p>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat"><div class="label">👥 Students</div><div class="value" id="statCount">0</div></div>
+      <div class="stat"><div class="label">📋 Original total</div><div class="value num" id="statMidterm">0.0</div><div class="sub">Sum of entered scores</div></div>
+      <div class="stat accent"><div class="label">📈 Converted total</div><div class="value num" id="statNew">0.0</div><div class="sub">Sum after band boost</div></div>
+      <div class="stat gold"><div class="label">⚖️ Total adjustment</div><div class="value num" id="statBoost">+0.0</div><div class="sub">Converted − Original</div></div>
+      <div class="stat accent"><div class="label">📊 Class average</div><div class="value num" id="statAvg">0.0</div><div class="sub">Average converted score</div></div>
+    </div>
+
+    <!-- STUDENT LIST -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Class list</h2>
+        <span class="sub" id="studentCount">0 students</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:34px;">#</th>
+            <th>Name</th>
+            <th>Midterm</th>
+            <th>Band</th>
+            <th>New score</th>
+            <th>Boost</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentTableBody"></tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td colspan="2"><span class="total-label">Class total</span></td>
+            <td class="num" id="totalMidCell">0.0</td>
+            <td></td>
+            <td colspan="2" class="num" id="totalNewCell">0.0</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="empty-state" id="emptyState">No students yet — paste a list above to get started.</div>
+
+      <!-- ACTION BAR: centred, with prominent Copy button -->
+      <div class="action-bar">
+        <button class="subtle sm" id="toggleNotesBtn">Show all notes</button>
+        <button class="primary btn-copy" id="copyScoresBtn">📋 Copy new scores</button>
+        <button class="danger sm" id="clearAllBtn">Clear all students</button>
+      </div>
+
+      <div class="panel-body" id="notesSection" style="display:none; border-top:1px solid var(--line-soft);">
+        <div class="notes-grid" id="notesGrid"></div>
+      </div>
+    </div>
+
+    <!-- DISTRIBUTION -->
+    <details class="ref" open>
+      <summary>Band distribution</summary>
+      <div class="ref-body" id="distBody"></div>
+    </details>
+    <div style="height:16px;"></div>
+
+    <!-- BAND SCALE REFERENCE -->
+    <details class="ref">
+      <summary>Band scaling table</summary>
+      <div class="ref-body">
+        <table>
+          <thead><tr><th>Band</th><th>Score range</th><th>New score</th><th>Percentage</th></tr></thead>
+          <tbody id="bandScaleBody"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <footer>
+      Scores below the first band cutoff fall outside the table and are flagged rather than guessed.<br>
+      This page runs entirely in your browser — nothing is uploaded anywhere. Export or copy your results before closing the tab.
+    </footer>
+
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-name" id="modalName"></div>
+          <div class="modal-sub" id="modalSub"></div>
+        </div>
+        <button class="modal-close" id="modalCloseBtn">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Copied to clipboard</div>
+
+<script>
+  // ---------- Band data (base scale, out of 20) ----------
+  const baseBands = [
+    { min: 18.5, max: 20,    band: 9.0, percent: 100, newScore: 20 },
+    { min: 17.5, max: 18.49, band: 8.5, percent: 95,  newScore: 19 },
+    { min: 17,   max: 17.49, band: 8.0, percent: 90,  newScore: 18 },
+    { min: 16,   max: 16.99, band: 7.5, percent: 85,  newScore: 17 },
+    { min: 15,   max: 15.99, band: 7.0, percent: 80,  newScore: 16 },
+    { min: 13.5, max: 14.99, band: 6.5, percent: 75,  newScore: 15 },
+    { min: 11.5, max: 13.49, band: 6.0, percent: 70,  newScore: 14 },
+    { min: 9.5,  max: 11.49, band: 5.5, percent: 65,  newScore: 13 },
+    { min: 7.5,  max: 9.49,  band: 5.0, percent: 60,  newScore: 12 },
+    { min: 6.5,  max: 7.49,  band: 4.5, percent: 55,  newScore: 11 },
+    { min: 5,    max: 6.49,  band: 4.0, percent: 50,  newScore: 10 },
+    { min: 4,    max: 4.99,  band: 3.5, percent: 45,  newScore: 9  },
+    { min: 3,    max: 3.99,  band: 3.0, percent: 40,  newScore: 8  },
+    { min: 2,    max: 2.99,  band: 2.5, percent: 35,  newScore: 7  },
+    { min: 1,    max: 1.99,  band: 2.0, percent: 30,  newScore: 6  },
+  ];
+
+  let students = [];
+  let idCounter = 0;
+  let totalPoints = 20;
+
+  const namesInput = document.getElementById('namesInput');
+  const scoresInput = document.getElementById('scoresInput');
+  const totalPointsInput = document.getElementById('totalPointsInput');
+  const tbody = document.getElementById('studentTableBody');
+  const emptyState = document.getElementById('emptyState');
+  const notesGrid = document.getElementById('notesGrid');
+  const notesSection = document.getElementById('notesSection');
+  const toggleNotesBtn = document.getElementById('toggleNotesBtn');
+  const studentCount = document.getElementById('studentCount');
+  const scaleBadge = document.getElementById('scaleBadge');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalName = document.getElementById('modalName');
+  const modalSub = document.getElementById('modalSub');
+  const modalBody = document.getElementById('modalBody');
+  const bandScaleBody = document.getElementById('bandScaleBody');
+  const distBody = document.getElementById('distBody');
+  const toast = document.getElementById('toast');
+  let toastTimeout = null;
+
+  function showToast(msg){
+    toast.textContent = msg || 'Copied to clipboard';
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  function getScaledBands(total){
+    const factor = total / 20;
+    return baseBands.map(b => ({
+      ...b,
+      min: b.min * factor,
+      max: b.max * factor,
+      newScore: Math.round(b.newScore * factor * 10) / 10
+    }));
+  }
+
+  function getBandData(score, total){
+    if(score === 0) return { band: 0.0, percent: 0, newScore: 0, min:0, max:0 };
+    if(score < 0) return null;
+    const scaled = getScaledBands(total);
+    for(const b of scaled){ if(score >= b.min && score <= b.max) return {...b}; }
+    return null;
+  }
+
+  function fmt(n){ return (Math.round(n*10)/10).toFixed(1); }
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function addSeparateStudents(){
+    const nameLines = namesInput.value.split('\n').map(s => s.trim());
+    const scoreLines = scoresInput.value.split('\n').map(s => s.trim());
+    const maxLen = Math.max(nameLines.length, scoreLines.length);
+
+    let added = 0, skipped = 0;
+    for(let i = 0; i < maxLen; i++){
+      const scoreRaw = scoreLines[i] || '';
+      if(scoreRaw === '') continue;
+      const score = parseFloat(scoreRaw);
+      if(isNaN(score) || score < 0 || score > totalPoints){ skipped++; continue; }
+      const name = (nameLines[i] || '').trim() || `Student ${i+1}`;
+      students.push({ id: ++idCounter, name, score: Math.round(score*100)/100 });
+      added++;
+    }
+
+    render();
+    if(added === 0){
+      showToast('No valid scores found — check the Scores column.');
+    } else {
+      showToast(`Added ${added} student${added===1?'':'s'}${skipped ? `, skipped ${skipped}` : ''}.`);
+      namesInput.value = '';
+      scoresInput.value = '';
+    }
+  }
+
+  function removeStudent(id){
+    students = students.filter(s => s.id !== id);
+    render();
+    modalOverlay.classList.remove('open');
+  }
+
+  function clearAllStudents(){
+    if(students.length === 0) return;
+    if(!confirm('Remove all students from the list?')) return;
+    students = [];
+    render();
+    modalOverlay.classList.remove('open');
+  }
+
+  function copyNewScores(){
+    if(students.length === 0){ showToast('No students to copy yet.'); return; }
+    const text = students.map(s => {
+      const b = getBandData(s.score, totalPoints);
+      return b ? b.newScore : '';
+    }).join('\n');
+    navigator.clipboard.writeText(text).then(() => showToast('Copied new scores, one per line.'))
+      .catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('Copied new scores, one per line.'); }
+        catch(e){ showToast('Could not copy — select and copy manually.'); }
+        document.body.removeChild(ta);
+      });
+  }
+
+  function render(){
+    renderTable();
+    renderNotes();
+    updateStats();
+    renderBandScaleTable();
+    renderDistribution();
+    scaleBadge.textContent = `Scored out of ${totalPoints}`;
+  }
+
+  function renderTable(){
+    emptyState.style.display = students.length ? 'none' : 'block';
+    if(students.length === 0){ tbody.innerHTML = ''; studentCount.textContent = '0 students'; return; }
+
+    const threshold = totalPoints / 2;
+
+    tbody.innerHTML = students.map((s, idx) => {
+      const b = getBandData(s.score, totalPoints);
+      const originalClass = (s.score < threshold) ? 'score-low-original' : '';
+      const newScore = b ? b.newScore : null;
+      const newClass = (newScore !== null && newScore < threshold) ? 'score-low-boosted' : '';
+
+      if(!b){
+        return `
+          <tr>
+            <td class="idx">${idx+1}</td>
+            <td class="name-cell">${escapeHtml(s.name)}</td>
+            <td class="num ${originalClass}">${fmt(s.score)}</td>
+            <td colspan="3" class="warn-cell">Below band range — not converted</td>
+            <td class="actions">
+              <button class="sm" data-action="view" data-id="${s.id}">Note</button>
+              <button class="sm danger" data-action="remove" data-id="${s.id}">✕</button>
+            </td>
+          </tr>`;
+      }
+      const boost = b.newScore - s.score;
+      const stampClass = boost < 0 ? 'stamp negative' : 'stamp';
+      const stampText = (boost >= 0 ? '+' : '') + fmt(boost);
+      return `
+        <tr>
+          <td class="idx">${idx+1}</td>
+          <td class="name-cell">${escapeHtml(s.name)}</td>
+          <td class="num ${originalClass}">${fmt(s.score)}</td>
+          <td><span class="band-tag">${fmt(b.band)}</span></td>
+          <td class="${newClass}"><span class="score-badge">${fmt(b.newScore)}<span class="of"> / ${totalPoints}</span></span></td>
+          <td><span class="${stampClass}">${stampText}</span></td>
+          <td class="actions">
+            <button class="sm" data-action="view" data-id="${s.id}">Note</button>
+            <button class="sm danger" data-action="remove" data-id="${s.id}">✕</button>
+          </td>
+        </tr>`;
+    }).join('');
+
+    studentCount.textContent = `${students.length} student${students.length===1?'':'s'}`;
+
+    tbody.querySelectorAll('[data-action="remove"]').forEach(btn => {
+      btn.addEventListener('click', () => removeStudent(parseInt(btn.dataset.id)));
+    });
+    tbody.querySelectorAll('[data-action="view"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const student = students.find(s => s.id === parseInt(btn.dataset.id));
+        if(student) openModal(student);
+      });
+    });
+  }
+
+  function renderNotes(){
+    if(students.length === 0){
+      notesGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--grey-light); padding:12px 0; font-style:italic;">No notes yet — add students first.</div>`;
+      return;
+    }
+    notesGrid.innerHTML = students.map(s => {
+      const b = getBandData(s.score, totalPoints);
+      if(!b){
+        return `
+          <div class="note-card" style="border-left-color:var(--red);">
+            <div class="note-name">${escapeHtml(s.name)}</div>
+            <div class="note-row"><span class="lbl">Midterm score</span><b>${fmt(s.score)} / ${totalPoints}</b></div>
+            <div class="note-boost-line negative">Below band range — not converted</div>
+          </div>`;
+      }
+      const boost = b.newScore - s.score;
+      const negative = boost < 0;
+      return `
+        <div class="note-card">
+          <div class="note-name">${escapeHtml(s.name)}</div>
+          <div class="note-row"><span class="lbl">Midterm score</span><b>${fmt(s.score)} / ${totalPoints}</b></div>
+          <div class="note-row"><span class="lbl">Band</span><b>${fmt(b.band)} (${b.percent}%)</b></div>
+          <div class="note-row"><span class="lbl">New score</span><b>${fmt(b.newScore)} / ${totalPoints}</b></div>
+          <div class="note-boost-line ${negative?'negative':''}">${negative?'Adjusted':'Boosted'} by ${fmt(Math.abs(boost))} point${Math.abs(boost)!==1?'s':''}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function updateStats(){
+    const n = students.length;
+    let sumMid=0, sumNew=0, sumBoost=0;
+    students.forEach(s => {
+      sumMid += s.score;
+      const b = getBandData(s.score, totalPoints);
+      if(b){
+        sumNew += b.newScore;
+        sumBoost += (b.newScore - s.score);
+      }
+    });
+    const avg = students.length ? sumNew / students.length : 0;
+
+    document.getElementById('statCount').textContent = n;
+    document.getElementById('statMidterm').textContent = fmt(sumMid);
+    document.getElementById('statNew').textContent = fmt(sumNew);
+    document.getElementById('statBoost').textContent = (sumBoost>=0?'+':'') + fmt(sumBoost);
+    document.getElementById('statAvg').innerHTML = `${fmt(avg)}<span class="unit">/${totalPoints}</span>`;
+    document.getElementById('totalMidCell').textContent = fmt(sumMid);
+    document.getElementById('totalNewCell').textContent = fmt(sumNew);
+  }
+
+  function renderBandScaleTable(){
+    const scaled = getScaledBands(totalPoints);
+    let html = scaled.map(b => `
+      <tr><td class="hl">${fmt(b.band)}</td><td>${fmt(b.min)} – ${fmt(b.max)}</td><td class="hl">${fmt(b.newScore)} / ${totalPoints}</td><td>${b.percent}%</td></tr>
+    `).join('');
+    html += `<tr><td class="hl">0.0</td><td>0</td><td class="hl">0 / ${totalPoints}</td><td>0%</td></tr>`;
+    bandScaleBody.innerHTML = html;
+  }
+
+  function renderDistribution(){
+    const counts = baseBands.map(b => ({...b, count:0}));
+    let max = 1;
+    students.forEach(s => {
+      const b = getBandData(s.score, totalPoints);
+      if(b && b.band > 0){
+        const idx = counts.findIndex(c => c.band === b.band);
+        if(idx !== -1) counts[idx].count++;
+      }
+    });
+    counts.forEach(c => { if(c.count > max) max = c.count; });
+    distBody.innerHTML = counts.map(c => `
+      <div class="dist-row">
+        <span class="band-lbl">${fmt(c.band)}</span>
+        <div class="dist-track"><div class="dist-fill" style="width:${(c.count/max*100)}%"></div></div>
+        <span class="dist-count">${c.count}</span>
+      </div>
+    `).join('');
+  }
+
+  function openModal(student){
+    const b = getBandData(student.score, totalPoints);
+    modalName.textContent = student.name;
+    modalSub.textContent = `Student #${student.id}`;
+    if(!b){
+      modalBody.innerHTML = `<div class="modal-row"><span class="lbl">Midterm score</span><b>${fmt(student.score)} / ${totalPoints}</b></div>
+        <div class="modal-highlight negative">Below the first band cutoff — score kept as entered, no conversion applied.</div>`;
+      modalOverlay.classList.add('open');
+      return;
+    }
+    const boost = b.newScore - student.score;
+    const negative = boost < 0;
+    modalBody.innerHTML = `
+      <div class="modal-row"><span class="lbl">Midterm score</span><b>${fmt(student.score)} / ${totalPoints}</b></div>
+      <div class="modal-row"><span class="lbl">Band</span><b>${fmt(b.band)}</b></div>
+      <div class="modal-row"><span class="lbl">Percentage</span><b>${b.percent}%</b></div>
+      <div class="modal-row"><span class="lbl">New score</span><b>${fmt(b.newScore)} / ${totalPoints}</b></div>
+      <div class="modal-row"><span class="lbl">Boost applied</span><b>${boost>=0?'+':''}${fmt(boost)} points</b></div>
+      <div class="modal-highlight ${negative?'negative':''}">${negative?'Adjusted':'Boosted'} by ${fmt(Math.abs(boost))} point${Math.abs(boost)!==1?'s':''}</div>
+      <div class="modal-range">Band range: ${fmt(b.min)} – ${fmt(b.max)} points</div>
+    `;
+    modalOverlay.classList.add('open');
+  }
+  function closeModal(){ modalOverlay.classList.remove('open'); }
+
+  function updateTotal(){
+    const val = parseInt(totalPointsInput.value);
+    if(isNaN(val) || val < 1){ showToast('Enter a valid number of points (1 or more).'); return; }
+    totalPoints = val;
+    render();
+    showToast(`Total points updated to ${totalPoints}.`);
+  }
+
+  document.getElementById('addSeparateBtn').addEventListener('click', addSeparateStudents);
+  document.getElementById('clearSeparateBtn').addEventListener('click', () => { namesInput.value=''; scoresInput.value=''; });
+  document.getElementById('updateTotalBtn').addEventListener('click', updateTotal);
+  totalPointsInput.addEventListener('keypress', e => { if(e.key === 'Enter') updateTotal(); });
+  toggleNotesBtn.addEventListener('click', () => {
+    const isOpen = notesSection.style.display !== 'none';
+    notesSection.style.display = isOpen ? 'none' : 'block';
+    toggleNotesBtn.textContent = isOpen ? 'Show all notes' : 'Hide all notes';
+  });
+  document.getElementById('copyScoresBtn').addEventListener('click', copyNewScores);
+  document.getElementById('clearAllBtn').addEventListener('click', clearAllStudents);
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', e => { if(e.target === modalOverlay) closeModal(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+  render();
+</script>
+</body>
+</html>
